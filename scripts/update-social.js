@@ -139,6 +139,16 @@ async function mastodonFollowers(instance, user) {
   return typeof json.followers_count === 'number' ? json.followers_count : null;
 }
 
+async function devNullFollowers(handle) {
+  const html = await getText(`https://dev-null.sh/@${handle}`);
+  const page = html.match(/<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!page) return null;
+  const user = JSON.parse(page[1]).props?.user;
+  return user?.handle === handle && typeof user.followers_count === 'number'
+    ? user.followers_count
+    : null;
+}
+
 // Instagram's server-rendered page sometimes embeds the exact count; otherwise
 // its meta description reads "12K Followers, 300 Following, …".
 async function instagramFollowers(handle) {
@@ -352,6 +362,11 @@ const ACCOUNTS = [
     label: 'mastodon',
     href: 'https://mastodon.social/@nunomaduro',
     fetch: () => mastodonFollowers('mastodon.social', 'nunomaduro'),
+  },
+  {
+    label: 'dev/null',
+    href: 'https://dev-null.sh/@nunomaduro',
+    fetch: () => devNullFollowers('nunomaduro'),
   },
   {
     label: 'threads',
