@@ -195,7 +195,7 @@ pub(crate) const CURRENT_SPONSORS: [Sponsorship; 7] = [
     },
 ];
 
-const PAST_PARTNERS: [Partner; 7] = [
+const PAST_PARTNERS: [Partner; 6] = [
     Partner {
         name: "Bento",
         description: "Campaigns, automations, and transactional email on one platform.",
@@ -213,12 +213,6 @@ const PAST_PARTNERS: [Partner; 7] = [
         description: "The best way to learn Laravel and PHP.",
         url: "https://laracasts.com",
         logo: "/partners.laracasts.png",
-    },
-    Partner {
-        name: "Laravel Cloud",
-        description: "Deploy, run, and scale Laravel applications.",
-        url: "https://laravel.com/cloud",
-        logo: "/partners.laravel-cloud.png",
     },
     Partner {
         name: "Mailtrap",
@@ -308,7 +302,7 @@ mod tests {
         let start = html.find("<section id=\"part-of-the-journey\"").unwrap();
         let section = &html[start..start + html[start..].find("</section>").unwrap()];
 
-        assert_eq!(section.matches("<a href=").count(), 7);
+        assert_eq!(section.matches("<a href=").count(), 6);
         for partner in PAST_PARTNERS {
             let card_start = section
                 .find(&format!("<a href=\"{}\"", partner.url()))
@@ -390,6 +384,13 @@ mod tests {
 
         assert_eq!(before.matches(">Sponsor for 1 year<").count(), 1);
         assert_eq!(on.matches(">Sponsor for 1 year<").count(), 2);
+    }
+
+    #[test]
+    fn does_not_list_laravel_cloud() {
+        let html = PartnersTemplate::default().render().unwrap();
+
+        assert!(!html.contains("Laravel Cloud"));
     }
 
     #[test]
