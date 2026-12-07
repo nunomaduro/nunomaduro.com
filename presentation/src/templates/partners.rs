@@ -344,7 +344,7 @@ mod tests {
     }
 
     #[test]
-    fn marks_each_sponsor_of_one_year_or_more_with_its_full_years() {
+    fn marks_each_sponsor_of_one_year_or_more_with_at_least_its_full_years() {
         let html = PartnersTemplate::in_month(Month {
             year: 2026,
             month: 11,
@@ -357,9 +357,9 @@ mod tests {
             &html[start..end]
         };
 
-        assert!(card("JetBrains").contains(">Sponsor for 2 years<"));
-        assert!(card("CodeRabbit").contains(">Sponsor for 1 year<"));
-        assert!(card("Redberry").contains(">Sponsor for 1 year<"));
+        assert!(card("JetBrains").contains(">Sponsor for 2+ years<"));
+        assert!(card("CodeRabbit").contains(">Sponsor for 1+ years<"));
+        assert!(card("Redberry").contains(">Sponsor for 1+ years<"));
         for name in ["SerpApi", "Typesense", "NativePHP", "Unstoppable", "Devin"] {
             assert!(!card(name).contains(">Sponsor for "), "{name}");
             assert!(!card(name).contains("ring-amber-500"), "{name}");
@@ -382,8 +382,8 @@ mod tests {
         .render()
         .unwrap();
 
-        assert_eq!(before.matches(">Sponsor for 1 year<").count(), 1);
-        assert_eq!(on.matches(">Sponsor for 1 year<").count(), 2);
+        assert_eq!(before.matches(">Sponsor for 1+ years<").count(), 1);
+        assert_eq!(on.matches(">Sponsor for 1+ years<").count(), 2);
     }
 
     #[test]
