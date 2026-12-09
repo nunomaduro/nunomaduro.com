@@ -1,7 +1,7 @@
 {
   "name": "nunomaduro.com",
   "dependencies": {
-    "alpinejs": "^3.17.5"
+    "alpinejs": "^3.17.6"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.0",
