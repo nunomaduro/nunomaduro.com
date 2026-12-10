@@ -108,7 +108,7 @@ impl Sponsorship {
     }
 }
 
-pub(crate) const CURRENT_SPONSORS: [Sponsorship; 7] = [
+pub(crate) const CURRENT_SPONSORS: [Sponsorship; 6] = [
     Sponsorship {
         partner: Partner {
             name: "JetBrains",
@@ -181,21 +181,9 @@ pub(crate) const CURRENT_SPONSORS: [Sponsorship; 7] = [
             month: 8,
         },
     },
-    Sponsorship {
-        partner: Partner {
-            name: "Unstoppable",
-            description: "The IDE for your unstoppable agent factory.",
-            url: "https://app.unstoppable.ai/code",
-            logo: "/partners.unstoppable.png",
-        },
-        since: Month {
-            year: 2026,
-            month: 10,
-        },
-    },
 ];
 
-const PAST_PARTNERS: [Partner; 6] = [
+const PAST_PARTNERS: [Partner; 7] = [
     Partner {
         name: "Bento",
         description: "Campaigns, automations, and transactional email on one platform.",
@@ -225,6 +213,12 @@ const PAST_PARTNERS: [Partner; 6] = [
         description: "A software development firm specializing in Laravel, Livewire, Vue.js, and React.",
         url: "https://tighten.com",
         logo: "/partners.tighten.png",
+    },
+    Partner {
+        name: "Unstoppable",
+        description: "The IDE for your unstoppable agent factory.",
+        url: "https://app.unstoppable.ai/code",
+        logo: "/partners.unstoppable.png",
     },
     Partner {
         name: "XGeeks",
@@ -273,7 +267,7 @@ mod tests {
         let end = html.find("<section id=\"part-of-the-journey\"").unwrap();
         let section = &html[start..end];
 
-        assert_eq!(section.matches("<a href=").count(), 7);
+        assert_eq!(section.matches("<a href=").count(), 6);
         for sponsorship in CURRENT_SPONSORS {
             let partner = sponsorship.partner();
             let card_start = section
@@ -302,7 +296,7 @@ mod tests {
         let start = html.find("<section id=\"part-of-the-journey\"").unwrap();
         let section = &html[start..start + html[start..].find("</section>").unwrap()];
 
-        assert_eq!(section.matches("<a href=").count(), 6);
+        assert_eq!(section.matches("<a href=").count(), 7);
         for partner in PAST_PARTNERS {
             let card_start = section
                 .find(&format!("<a href=\"{}\"", partner.url()))
@@ -335,7 +329,6 @@ mod tests {
             "SerpApi",
             "Typesense",
             "NativePHP",
-            "Unstoppable",
         ]
         .windows(2)
         {
