@@ -55,7 +55,7 @@ mod tests {
 
         for (price, link) in [
             ("$1,000", "https://buy.stripe.com/28E28scOAcXMb8m9nw0Jq01"),
-            ("$4,000", "https://buy.stripe.com/3cI6oI4i49LA3FUczI0Jq03"),
+            ("$4,000", "https://buy.stripe.com/6oU7sMg0M1f43FU7fo0Jq0b"),
             ("$12,000", "https://buy.stripe.com/fZu6oI8ykaPE6S67fo0Jq0a"),
             ("$24,000", "https://buy.stripe.com/fZu00k01O7DsgsG57g0Jq08"),
             ("$36,000", "https://buy.stripe.com/7sYfZi6qc4rg7WaarA0Jq09"),
