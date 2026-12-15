@@ -55,6 +55,10 @@ That means you need a product behind it. Two parts:
 
 A few products give you both, such as [Amp](https://ampcode.com) and [Factory](https://factory.ai). I'm using Factory right now, and I'm pushing it as hard as I can.
 
+Here's Factory, a product you can use to set up the foundation of your software factory:
+
+<iframe src="https://www.youtube-nocookie.com/embed/oJMD9djwbTk" title="okay, Factory made &quot;software factories&quot; click for me" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 ## What you build, and what you don't
 
 The automations and the environments are infrastructure. You pick a product for that.
