@@ -196,3 +196,40 @@ fn serves_the_partners_page() {
     assert!(response.starts_with("HTTP/1.1 200 OK"));
     assert!(response.contains("<title>nunomaduro · Partners</title>"));
 }
+
+#[test]
+fn serves_the_everfold_script_once_in_the_head_of_each_page() {
+    let port = free_port();
+    let mut server = server()
+        .env("PORT", port.to_string())
+        .spawn()
+        .expect("the server starts");
+    let stdout = server.stdout.take().expect("the server has a stdout");
+    BufReader::new(stdout)
+        .lines()
+        .next()
+        .expect("the server writes its url")
+        .expect("the server writes text");
+
+    let responses = [
+        "/",
+        "/posts",
+        "/posts/what-is-a-software-factory",
+        "/talks",
+        "/sponsorships",
+        "/partners",
+        "/a-path-that-does-not-exist",
+    ]
+    .map(|path| (path, get(port, path)));
+    server.kill().expect("the server stops");
+    server.wait().expect("the server exits");
+
+    let script = r#"<script defer data-domain="nunomaduro.com" data-site="01a2ada9-8fee-7e77-b7ec-a34581926ece" src="https://analytics.everfold.app/script.js"></script>"#;
+
+    for (path, response) in responses {
+        let (head, body) = response.split_once("</head>").expect("the page has a head");
+
+        assert_eq!(head.matches(script).count(), 1, "{path}");
+        assert!(!body.contains("analytics.everfold.app"), "{path}");
+    }
+}

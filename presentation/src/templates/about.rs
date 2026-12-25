@@ -146,7 +146,7 @@ mod tests {
     fn renders_each_social_account_with_its_number() {
         let html = AboutTemplate::new(Vec::new()).render().unwrap();
 
-        assert_eq!(html.matches("data-count>").count(), 15);
+        assert_eq!(html.matches("data-count>").count(), 16);
         assert!(html.contains("data-stat=\"downloads\""));
         assert!(html.contains("data-stat=\"followers\""));
         assert!(html.contains("curl -fsSL nunomaduro.com/subscribe | sh"));
