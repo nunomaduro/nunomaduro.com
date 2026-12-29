@@ -263,7 +263,7 @@ mod tests {
         let html = SponsorshipsTemplate::default().render().unwrap();
         let photos: Vec<&str> = html.split("<img src=\"/").skip(1).collect();
 
-        assert_eq!(photos.len(), 21);
+        assert_eq!(photos.len(), 23);
         for photo in photos {
             let tag = &photo[..photo.find('>').unwrap()];
             let path = &tag[..tag.find('"').unwrap()];
@@ -279,6 +279,126 @@ mod tests {
             assert!(tag.contains("loading=\"lazy\""), "{path}");
             assert!(tag.contains("rounded-2xl"), "{path}");
         }
+    }
+
+    #[test]
+    fn opens_the_dedicated_videos_with_the_results_of_the_factory_video() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+        let start = html.find("id=\"factory-video\"").unwrap();
+        let end = html.find("https://coderabbit.link/nunomaduro\" class=\"link\">CodeRabbit</a> · Laravel MCP app").unwrap();
+        let factory = &html[start..end];
+
+        assert!(html.find("id=\"dedicated-videos\"").unwrap() < start);
+        assert!(factory.contains("https://www.youtube.com/watch?v=oJMD9djwbTk"));
+        assert!(factory.contains("href=\"/posts/what-is-a-software-factory\""));
+        assert!(factory.contains("First week, 15–22 December 2026."));
+        assert!(!factory.contains("Click-through rate"));
+        for (label, figure) in [
+            ("YouTube views", "14.8K"),
+            ("Hours of watch time", "460"),
+            ("Views of three posts on X", "10,350"),
+        ] {
+            let label_start = factory
+                .find(&format!(">{label}</dt>"))
+                .unwrap_or_else(|| panic!("{label}"));
+            let stat =
+                &factory[label_start..label_start + factory[label_start..].find("</dd>").unwrap()];
+
+            assert!(stat.ends_with(&format!(">{figure}")), "{label}");
+        }
+    }
+
+    #[test]
+    fn labels_the_figure_of_each_dedicated_video_as_views() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+
+        for video in [
+            "QiyKIkCUCcU",
+            "ClxzgtwUhTQ",
+            "QRjWDMutFtY",
+            "-FMusEPWLKw",
+            "Hv4_FE64yEU",
+        ] {
+            let start = html
+                .find(&format!("watch?v={video}\" class=\"hover:text-amber-700\""))
+                .unwrap_or_else(|| panic!("{video}"));
+            let end = start + html[start..].find("</li>").unwrap();
+
+            assert!(html[start..end].contains("> views</span>"), "{video}");
+        }
+    }
+
+    #[test]
+    fn opens_the_video_or_the_post_of_each_campaign_image() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+
+        for (image, link) in [
+            (
+                "factory-video",
+                "https://www.youtube.com/watch?v=oJMD9djwbTk",
+            ),
+            (
+                "factory-short",
+                "https://www.youtube.com/shorts/GRM9PBRLc-0",
+            ),
+            ("slack-team", "https://www.youtube.com/watch?v=gPHN3wHdP8Q"),
+            ("slack-day-1", "https://www.youtube.com/watch?v=zq4vexfE2zs"),
+            (
+                "slack-studio",
+                "https://www.youtube.com/watch?v=gPHN3wHdP8Q",
+            ),
+            (
+                "dev-null-team",
+                "https://www.youtube.com/watch?v=6zCNQa3hNm0",
+            ),
+            (
+                "dev-null-crew",
+                "https://www.youtube.com/watch?v=nfmVdXZfzUE",
+            ),
+            (
+                "dev-null-launch",
+                "https://x.com/enunomaduro/status/2111138804719604098",
+            ),
+        ] {
+            let photo = html
+                .find(&format!("<img src=\"/media-kit.{image}.jpg\""))
+                .unwrap_or_else(|| panic!("{image}"));
+            let anchor = html[..photo].rfind("<a href=\"").unwrap();
+
+            assert!(
+                html[anchor..photo].starts_with(&format!("<a href=\"{link}\"")),
+                "{image}"
+            );
+            assert!(!html[anchor..photo].contains("</a>"), "{image}");
+        }
+    }
+
+    #[test]
+    fn dates_the_figures_of_each_case_study() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+
+        for (case_study, date) in [
+            (
+                "logo-and-link",
+                "Updated <span data-stat=\"views-updated\">",
+            ),
+            ("factory-video", "First week, 15–22 December 2026."),
+            (
+                "dedicated-videos",
+                "Views updated <span data-stat=\"views-updated\">",
+            ),
+            ("slack-sprint", "Updated 12 November 2026."),
+            ("dev-null-sprint", "Updated 12 November 2026."),
+        ] {
+            let start = html
+                .find(&format!("id=\"{case_study}\""))
+                .unwrap_or_else(|| panic!("{case_study}"));
+            let end = start + html[start..].find("</article>").unwrap();
+
+            assert!(html[start..end].contains(date), "{case_study}");
+        }
+        assert!(!html.contains("Views as of"));
+        assert!(!html.contains("Figures from"));
     }
 
     #[test]

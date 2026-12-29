@@ -168,6 +168,14 @@ function linkedVideoIds(html) {
   );
 }
 
+function updateViewsDate(html) {
+  const marker = /(<span data-stat="views-updated">)[^<]*(<\/span>)/g;
+  if (!marker.test(html)) throw new Error('support.html has no data-stat="views-updated"');
+  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  return html.replace(marker, `$1${today}$2`);
+}
+
 async function main() {
   const original = fs.readFileSync(SUPPORT_HTML, 'utf8');
   const list = topVideosList(original);
@@ -193,7 +201,9 @@ async function main() {
   }
 
   const items = top.map((video) => renderItem(video, titles.get(video.id) ?? escapeHtml(video.title))).join('');
-  const html = updateOtherViewCounts(original.slice(0, list.start) + items + original.slice(list.end), videos);
+  const html = updateViewsDate(
+    updateOtherViewCounts(original.slice(0, list.start) + items + original.slice(list.end), videos),
+  );
 
   if (dryRun) {
     console.log('\n(dry run — no files written)');
