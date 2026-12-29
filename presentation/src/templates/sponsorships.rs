@@ -111,7 +111,7 @@ mod tests {
     fn renders_each_section_of_the_page_with_a_link_to_it() {
         let html = SponsorshipsTemplate::default().render().unwrap();
 
-        for section in ["audience", "packages", "case-studies"] {
+        for section in ["audience", "packages", "case-studies", "agencies"] {
             assert!(
                 html.contains(&format!("<a href=\"#{section}\"")),
                 "{section}"
@@ -124,7 +124,7 @@ mod tests {
     }
 
     #[test]
-    fn puts_the_packages_with_their_terms_then_the_audience_then_the_case_studies() {
+    fn puts_the_packages_with_their_terms_then_the_audience_the_case_studies_and_the_agencies() {
         let html = SponsorshipsTemplate::default().render().unwrap();
         let position = |section: &str| html.find(&format!("<section id=\"{section}\"")).unwrap();
 
@@ -134,10 +134,12 @@ mod tests {
         assert!(html.find(">Terms<").unwrap() < html.find("For individuals:").unwrap());
         assert!(html.find("For individuals:").unwrap() < position("audience"));
         assert!(position("audience") < position("case-studies"));
+        assert!(position("case-studies") < position("agencies"));
+        assert!(position("agencies") < html.find(">Get started<").unwrap());
     }
 
     #[test]
-    fn links_to_the_packages_then_the_audience_then_the_case_studies_on_top_of_the_page() {
+    fn links_to_the_packages_the_audience_the_case_studies_and_the_agencies_on_top_of_the_page() {
         let html = SponsorshipsTemplate::default().render().unwrap();
         let start = html.find("<nav aria-label=\"On this page\"").unwrap();
         let end = start + html[start..].find("</nav>").unwrap();
@@ -150,7 +152,43 @@ mod tests {
 
         assert!(position("packages") < position("audience"));
         assert!(position("audience") < position("case-studies"));
+        assert!(position("case-studies") < position("agencies"));
         assert!(html[..start].contains("Pick a package, see who watches"));
+    }
+
+    #[test]
+    fn tells_agencies_how_to_work_together_and_where_to_ask_for_details() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+        let start = html.find("<section id=\"agencies\"").unwrap();
+        let end = start + html[start..].find("</section>").unwrap();
+        let agencies = &html[start..end];
+
+        for text in [
+            ">For agencies<",
+            ">Refer a brand<",
+            "You earn 20% of the sponsorship fee once I receive the payment.",
+            ">Book for your client<",
+            "You buy the package from me and stay the single point of contact for your client.",
+            "Brands book the monthly logo &amp; link directly with me.",
+            "The 20% applies only to referrals, for brands I am not already in contact with.",
+            "href=\"mailto:enunomaduro@gmail.com?subject=Agency%20partnership\"",
+            "with your agency, the brand and the package you have in mind.",
+        ] {
+            assert!(agencies.contains(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn points_agencies_to_their_section_between_the_terms_and_the_individuals() {
+        let html = SponsorshipsTemplate::default().render().unwrap();
+        let start = html.find("For agencies:</b>").unwrap();
+        let end = start + html[start..].find("</p>").unwrap();
+
+        assert!(html.find(">Terms<").unwrap() < start);
+        assert!(end < html.find("For individuals:").unwrap());
+        assert!(
+            html[start..end].contains("<a href=\"#agencies\" class=\"link\">See how it works</a>")
+        );
     }
 
     #[test]
